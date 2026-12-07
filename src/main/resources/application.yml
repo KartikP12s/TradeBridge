@@ -1,0 +1,46 @@
+spring:
+  application:
+    name: tradebridge
+  datasource:
+    url: ${TRADEBRIDGE_DB_URL:jdbc:postgresql://localhost:55432/tradebridge}
+    username: ${TRADEBRIDGE_DB_USER:tradebridge}
+    password: ${TRADEBRIDGE_DB_PASSWORD:tradebridge}
+  jackson:
+    deserialization:
+      accept-float-as-int: false
+      fail-on-unknown-properties: true
+  kafka:
+    bootstrap-servers: ${TRADEBRIDGE_KAFKA:localhost:59092}
+    admin:
+      fail-fast: true
+    producer:
+      acks: all
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        delivery.timeout.ms: 20000
+        request.timeout.ms: 5000
+        linger.ms: 5
+        compression.type: lz4
+    consumer:
+      group-id: tradebridge-reconciler-v1
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      max-poll-records: 400
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener:
+      ack-mode: batch
+      type: batch
+      concurrency: 3
+
+server:
+  address: ${TRADEBRIDGE_BIND:127.0.0.1}
+  port: ${PORT:8080}
+  max-http-request-header-size: 16KB
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics

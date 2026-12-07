@@ -1,0 +1,16 @@
+{
+  "book": "load-b6f0bd9a50b3",
+  "trades": 100000,
+  "submitted_events": 200000,
+  "duplicates": 10000,
+  "intake_seconds": 72.54,
+  "end_to_end_seconds": 249.75,
+  "trades_per_second": 400.4,
+  "exception_rows_verified": 30000,
+  "matched": 70000,
+  "breaks": 20000,
+  "pending": 10000,
+  "acceptedEvents": 190000,
+  "awaitingPublication": 0,
+  "decidedEvents": 190000
+}
