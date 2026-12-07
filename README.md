@@ -16,7 +16,7 @@ mvn verify
 java -jar target/tradebridge-1.0.0.jar
 ```
 
-From another terminal in the repo, run the smoke test and the load exercise:
+Run the smoke test and load exercise from a second terminal in the repo.
 
 ```bash
 python3 scripts/exercise.py --broker-replay --broker-restart
@@ -70,7 +70,7 @@ flowchart LR
 - **Durability and replay.** Intake and the outbound work item are the same committed row. The relay publishes the event UUID and waits for broker acknowledgment before marking the row published. If it crashes in that window, the UUID can be sent again. The consumer applies the trade update and records the decision in one transaction. Kafka offsets advance after the listener returns. A redelivery finds an existing decision and skips the write. Kafka carries a reference, so PostgreSQL is required to replay or rebuild from the retained event history.
 - **Matching and corrections.** Each side advances independently by revision. An equal revision with identical economic terms is recorded as `REPEATED_REVISION`, and an equal revision with changed terms is recorded as `REVISION_CONFLICT`. The first applied version stays active until the source submits a higher revision. Matching compares instrument, currency, side, quantity, decimal price, and settlement date. A missing side stays `PENDING`.
 - **Concurrency.** Book and trade ID determine the Kafka key, keeping the two sides on the same partition. The database also locks the current trade row and the undecided event row. The relay uses `SKIP LOCKED` to claim unpublished rows. Latest-revision logic remains necessary because sources can arrive late and relay retries can change publication order.
-- **Operating scope.** This is a single-broker synthetic lab. A deployed system would need authentication, replicated infrastructure, retention and archival rules, and a workflow for aging or assigning breaks. The current exception queue reflects live state. Kafka transaction retries preserve durability while an unavailable database or consistently failing record can delay progress on the affected consumer.
+- **Operating scope.** This is a single-broker synthetic lab. A deployed system would need authentication, replicated infrastructure, retention and archival rules, and a workflow for aging or assigning breaks. The current exception queue reflects live state. The consumer retries database failures before committing offsets. An unavailable database or consistently failing record can delay progress on the affected consumer.
 
 ## Benchmark and interview discussion
 
